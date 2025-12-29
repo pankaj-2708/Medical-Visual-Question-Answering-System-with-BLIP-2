@@ -1,0 +1,11 @@
+boto3
+huggingface_hub
+matplotlib
+nltk
+pandas
+Pillow
+PyYAML
+torch
+tqdm
+transformers
+dvc
