@@ -1,0 +1,18 @@
+stages:
+  preprocess:
+    cmd: python ./src/0_preprocess.py
+    deps:
+    - ./src/0_preprocess.py
+    params:
+    - preprocess.prepare_df
+    outs:
+    - ./
+    
+  model:
+    cmd: python ./src/1_model.py
+    deps:
+    - ./src/1_model.py
+    params:
+    - model.train
+    outs:
+    - ./
