@@ -31,53 +31,6 @@ def push_to_hub(processor, model):
     processor.push_to_hub("blip-2-fine-tuned")
 
 
-def calculate_bleu_util(references, candidates):
-
-    bleu_1 = corpus_bleu(
-        references, candidates, weights=(1, 0, 0, 0), smoothing_function=smooth
-    )
-
-    bleu_4 = corpus_bleu(
-        references,
-        candidates,
-        weights=(0.25, 0.25, 0.25, 0.25),
-        smoothing_function=smooth,
-    )
-    return bleu_1, bleu_4
-
-
-def calculate_bleu(model, data_loader):
-    model.eval()
-    bleu_1 = 0
-    bleu_4 = 0
-    prediction = []
-    references = []
-    for a in tqdm(data_loader):
-        inp = {k: v.to(device) for k, v in a["input"].items()}
-        labels = a["labels"]["input_ids"].to(device)
-
-        with torch.no_grad():
-            generated_ids = model.generate(**inp)
-
-        pred_texts = processor.tokenizer.batch_decode(
-            generated_ids, skip_special_tokens=True
-        )
-        labels[labels == -100] = processor.tokenizer.pad_token_id
-
-        ref_texts = processor.tokenizer.batch_decode(labels, skip_special_tokens=True)
-
-        ref_texts = [[i.split()] for i in ref_texts]
-        pred_texts = [i.split("Answer:")[1].split() for i in pred_texts]
-        references += ref_texts
-        prediction += pred_texts
-
-    a, b = calculate_bleu_util(references, prediction)
-    bleu_4 += b
-    bleu_1 += a
-
-    return bleu_1 / len(data_loader), bleu_4 / len(data_loader)
-
-
 def load_preprocessor_tokenizer_model(checkpoint):
     return Blip2Processor.from_pretrained(
         checkpoint
@@ -173,11 +126,6 @@ def main():
 
     model = model.to(device)
     optimizer = AdamW(model.qformer.parameters(), lr=1e-5)
-    before_bleu_1, before_bleu_4 = calculate_bleu(model, val_data_loader)
-    print(
-        f"Before fine tunning bleu score : Bleu_1={before_bleu_1} Bleu_4={before_bleu_4}"
-    )
-
     model.train()
 
     for epoch in range(epochs):
@@ -206,10 +154,7 @@ def main():
 
         print(f"Epoch {epoch+1} | Loss: {avg_loss:.4f} ")
 
-        after_bleu_1, after_bleu_4 = calculate_bleu(model, val_data_loader)
-        print(
-            f"After fine tunning bleu score : Bleu_1={after_bleu_1} Bleu_4={after_bleu_4}"
-        )
+        
 
         model.save_pretrained(home_dir / "models")
 

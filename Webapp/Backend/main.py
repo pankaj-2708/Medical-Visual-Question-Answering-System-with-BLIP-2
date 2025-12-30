@@ -67,8 +67,7 @@ def generate_answer(question: str = Query(...), id: int = Query(...)):
         inp = processor(images=img, text=input_question, return_tensors="pt")
 
         out = model.generate(**inp)
-        # print(out)
-        # print(out.shape)
+        
         out = processor.tokenizer.decode(out[0], skip_special_tokens=True)
 
         return JSONResponse(content={"output": out}, status_code=200)

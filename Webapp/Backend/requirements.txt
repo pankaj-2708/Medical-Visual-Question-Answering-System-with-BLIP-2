@@ -1,0 +1,6 @@
+boto3
+fastapi
+Pillow
+torch
+transformers
+uvicorn
